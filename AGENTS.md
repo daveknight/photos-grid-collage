@@ -2,7 +2,7 @@
 
 ## Project
 
-This is a static browser project with two entry points. Update markup and styles in `holiday_collage.html` or `glare_review.html` and put application logic in the corresponding script under `src/`. Both pages open directly from disk. Preserve that workflow when adding dependencies or reorganizing assets.
+This is a static browser project with two entry points. Update markup and styles in `index.html` or `glare_review.html` and put application logic in the corresponding script under `src/`. Both pages open directly from disk. Preserve that workflow when adding dependencies or reorganizing assets.
 
 ## Private assets
 
