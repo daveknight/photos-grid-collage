@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glare Review</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #23322a;
+  --muted: #5c6960;
+  --paper: #f5f4ee;
+  --white: #fffefa;
+  --line: #dddfd5;
+  --green: #254b3d;
+  --tint: #e9f0e8;
+  --rust: #853e28;
+  --gold: #765318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 14px/1.4 system-ui, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, input, select, textarea { border: 1px solid var(--line); border-radius: 8px; background: var(--white); padding: 7px 10px; }
+button { cursor: pointer; }
+button:hover:not(:disabled), select:hover { border-color: #638473; }
+button:disabled { opacity: .45; cursor: default; }
+button[aria-pressed=true] { background: var(--tint); border-color: #749184; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #957133; outline-offset: 2px; }
+.button-primary { color: white; background: var(--green); border-color: var(--green); }
+.shell { margin: auto; max-width: 1520px; padding: 24px clamp(12px, 3vw, 42px) 32px; }
+header { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+h1, h2, p { margin: 0; }
+h1 { font: 500 clamp(31px, 4vw, 51px)/1.02 Georgia, serif; letter-spacing: -.042em; }
+h2 { font-weight: 650; font-size: 15px; }
+.subtle { color: var(--muted); }
+.savebar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.workspace { display: grid; grid-template-columns: minmax(0, 2.55fr) minmax(278px, 1fr); gap: 12px; align-items: start; }
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: 13px; padding: 12px; min-width: 0; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
+.photo-title { display: flex; flex-wrap: wrap; gap: 5px; align-items: baseline; }
+.mode { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+#prior-note { font-size: 12px; border-left: 2px solid var(--line); padding-left: 8px; }
+.mode button { padding: 5px 9px; font-size: 13px; }
+.pictures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: #252b27; border-radius: 9px; overflow: hidden; min-height: 120px; }
+.frame { position: relative; aspect-ratio: 3/4; width: 100%; align-self: center; justify-self: center; max-height: min(65vh, 760px); max-width: min(calc(65vh * .75), 570px); }
+.frame img, .frame canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pictures.wipe { display: flex; justify-content: center; }
+.pictures.wipe .original-frame { display: none; }
+.pictures.wipe .adjusted-frame { width: min(100%, calc(65vh * .75), 570px); touch-action: none; cursor: ew-resize; }
+.wipe-original { display: none !important; }
+.wipe .wipe-original { display: block !important; clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.split-line { position: absolute; width: 2px; background: #fff; inset: 0 auto 0 var(--split); pointer-events: none; display: none; }
+.wipe .split-line { display: block; }
+.split-line::after { content: "↔"; position: absolute; left: 1px; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; border-radius: 50%; background: white; border: 1px solid var(--line); color: var(--ink); font-size: 16px; width: 29px; height: 29px; }
+.photo-label { position: absolute; z-index: 1; left: 8px; top: 8px; background: #1c2520e9; color: white; border-radius: 5px; padding: 4px 7px; font-size: 11px; pointer-events: none; }
+.wipe-original-label { display: none; }
+.wipe .wipe-original-label { display: block; }
+.wipe .adjusted-label { left: auto; right: 8px; }
+.controlbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 9px; }
+.controlbar label { display: flex; align-items: center; gap: 6px; }
+input[type=range] { padding: 0; accent-color: var(--green); width: 116px; }
+input[type=checkbox] { accent-color: var(--green); }
+.adjust-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.adjust-controls input[type=range] { width: 108px; }
+#intensity-value { min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
+#reset-strength { padding: 4px 8px; font-size: 12px; }
+#loading { padding-top: 6px; font-size: 12px; min-height: 1.4em; }
+.review { display: grid; gap: 9px; }
+.ratings { display: flex; flex-wrap: wrap; gap: 5px; }
+.ratings button { padding: 6px 8px; font-size: 12px; }
+.ratings button[data-rating=more][aria-pressed=true] { background: #f6efd9; color: var(--gold); border-color: #a68a58; }
+.ratings button[data-rating=less][aria-pressed=true] { background: #faeae2; color: var(--rust); border-color: #a77b68; }
+.note { display: grid; gap: 4px; font-size: 12px; }
+textarea { resize: vertical; width: 100%; min-height: 58px; font-size: 13px; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 12px; }
+.nav button { padding: 5px 9px; }
+.browser { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 7px; }
+.filters { display: grid; grid-template-columns: 1fr 1.34fr; gap: 5px; }
+.filters select, .filters input { min-width: 0; width: 100%; font-size: 12px; padding: 6px 7px; }
+.filters input { grid-column: 1/-1; }
+.photo-list-scroll { max-height: 285px; min-width: 0; overflow: auto; }
+.photo-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 5px; padding: 2px; }
+.photo-list button { display: block; position: relative; width: 100%; padding: 3px; min-width: 0; line-height: 1.2; }
+.photo-list button[aria-current=true] { border: 2px solid var(--green); padding: 2px; background: var(--tint); }
+.photo-thumb { display: block; position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 4px; }
+.photo-thumb img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.photo-list small { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; font-size: 10px; margin: 3px 0 1px; }
+.photo-list .marker { position: absolute; border-radius: 50%; top: 6px; right: 6px; width: 10px; height: 10px; background: var(--green); box-shadow: 0 0 0 1px var(--white); }
+.photo-list .marker[data-rating=more] { background: var(--gold); }
+.photo-list .marker[data-rating=less] { background: var(--rust); }
+#notice { font-size: 12px; }
+.empty { grid-column: 1/-1; padding: 12px 4px; }
+[hidden] { display: none !important; }
+@media(max-width: 780px) {
+  .workspace { grid-template-columns: 1fr; }
+  header { align-items: start; }
+  .photo-list-scroll { max-height: 235px; }
+  .photo-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .frame { max-height: initial; max-width: initial; }
+}
+@media(max-width: 430px) {
+  header { flex-direction: column; }
+  .photo-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+#open-retouched{font-size:12px;color:var(--green)}
+@media(min-width:781px) {
+  .workspace { align-items: stretch; }
+  .review { display: flex; flex-direction: column; }
+  .browser { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .photo-list-scroll { flex: 1; min-height: 285px; max-height: none; contain: size; }
+}
+</style>
+</head>
+<body>
+<div class="shell" id="missing-assets" hidden>
+  <p class="panel">Restore <code>local-assets/glare_catalog.js</code> beside this page, then reload.</p>
+</div>
+<div class="shell" id="app-shell">
+<header>
+  <h1>Glare Review</h1>
+  <div class="savebar">
+    <span id="progress" class="subtle"></span>
+    <button id="export" class="button-primary">Export feedback CSV</button>
+  </div>
+</header>
+<main class="workspace">
+  <section class="panel" aria-label="Photo comparison">
+    <div class="toolbar">
+      <div class="photo-title"><h2 id="filename"></h2><span id="person-label" class="subtle"></span></div>
+      <div class="mode" aria-label="Comparison view">
+        <button id="side-mode" aria-pressed="true">Side by side</button>
+        <button id="wipe-mode" aria-pressed="false">Wipe</button>
+      </div>
+    </div>
+    <div class="pictures" id="pictures">
+      <div class="frame original-frame">
+        <canvas id="original-view" aria-label="Comparison photograph"></canvas>
+        <span class="photo-label">Original</span>
+      </div>
+      <div class="frame adjusted-frame" id="wipe-target">
+        <canvas id="adjusted-view" aria-label="Glare-adjusted photograph"></canvas>
+        <canvas id="wipe-original" class="wipe-original" aria-hidden="true"></canvas>
+        <span class="split-line" aria-hidden="true"></span>
+        <span class="photo-label wipe-original-label">Original</span>
+        <span class="photo-label adjusted-label" id="adjusted-label">Retouched</span>
+      </div>
+    </div>
+    <div class="controlbar">
+      <div class="adjust-controls">
+        <label for="strength">Strength <input id="strength" type="range" min="0" max="100" value="100"></label>
+        <output id="intensity-value" for="strength">100%</output>
+        <button id="reset-strength">Reset</button>
+        <label><input type="checkbox" id="show-area"> Show affected area</label>
+      </div>
+      <label id="split-control" for="split" hidden>Wipe position <input id="split" type="range" min="0" max="100" value="50"></label>
+    </div>
+    <p id="loading" class="subtle" role="status"></p>
+    <a id="open-retouched" href="#" target="_blank" rel="noopener" hidden>Open retouched PNG</a>
+  </section>
+  <aside class="panel review" aria-label="Review notes and photo browser">
+    <h2>Your feedback</h2>
+    <p id="prior-note" class="subtle" hidden></p>
+    <div class="ratings" aria-label="Rating">
+      <button data-rating="good" aria-pressed="false" title="Shortcut 1">Looks good</button>
+      <button data-rating="more" aria-pressed="false" title="Shortcut 2">Needs more</button>
+      <button data-rating="less" aria-pressed="false" title="Shortcut 3">Overcorrected</button>
+    </div>
+    <label class="note">Note for this photo
+      <textarea id="note" maxlength="1000" placeholder="e.g. The stripe to the left of the hat still catches the light."></textarea>
+    </label>
+    <p class="subtle" id="notice" role="status"></p>
+    <div class="browser">
+      <div class="nav"><button id="previous" title="Left arrow">← Previous</button><span id="position"></span><button id="next" title="Right arrow">Next →</button></div>
+      <div class="filters">
+        <select id="group" aria-label="Filter by person"></select>
+        <select id="filter" aria-label="Filter by review status">
+          <option value="any" selected>Any review status</option>
+          <option value="pending">Unreviewed</option>
+          <option value="good">Looks good</option>
+          <option value="more">Needs more</option>
+          <option value="less">Overcorrected</option>
+          <option value="notes">Has notes</option>
+          <option value="flagged">Previously flagged glare</option>
+          <option value="edge">Needs a closer review</option>
+        </select>
+        <input type="search" id="search" aria-label="Find a photo by filename" placeholder="Search filenames">
+      </div>
+      <div class="photo-list-scroll" role="region" aria-label="Matching photos" tabindex="0">
+        <div id="photo-list" class="photo-list"></div>
+      </div>
+    </div>
+  </aside>
+</main>
+</div>
+
+<script src="local-assets/glare_catalog.js"></script>
+<script>
+if (Array.isArray(globalThis.glareReviewPhotoData) && globalThis.glareReviewPhotoData.length) {
+  const app = document.createElement("script");
+  app.src = "src/glare_review.js";
+  document.body.appendChild(app);
+} else {
+  document.getElementById("app-shell").hidden = true;
+  document.getElementById("missing-assets").hidden = false;
+}
+</script>
+</body>
+</html>

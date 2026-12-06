@@ -1,0 +1,20 @@
+.DS_Store
+
+# Private photos, retouch catalogs, and working assets.
+/local-assets/
+/local-assets.zip
+/originals/
+/retouched/
+/retouched_v[0-9]*/
+/generated_images/
+/paper_retouch_examples/
+/photo_catalog.csv
+/collage_starter_layouts.jpg
+/retouched_v*_photos*.zip
+
+# Browser exports can contain photos, names, and review notes.
+holiday-collage-backup*.json
+holiday-layout*.json
+holiday-collage*.png
+holiday-collage-tiles*.zip
+*retouch*_feedback*.csv
