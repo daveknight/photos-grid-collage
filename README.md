@@ -2,6 +2,8 @@
 
 `photos-grid-collage` is a local browser tool for arranging nine portraits in a 3 × 3 grid, with one photo per person. The Collage Editor supports presets, crop and zoom controls at photo, person, and collage level, PNG and tile exports, and named layouts. Drag a photo to adjust its crop or enable **Swap mode** to swap two unlocked tiles. On touch screens, use the tile's drag handle. Glare Review compares original photos with their latest retouches and exports review notes as CSV.
 
+![Photo Grid Collage editor showing nine demo animal portraits in a 3 × 3 grid](demo-assets/collage-preview.png)
+
 ## Run locally
 
 1. Open `index.html` in a browser. It loads the bundled demo when the private photo catalog is absent. To open the demo alongside an existing collection, add `?demo` to the page URL.
